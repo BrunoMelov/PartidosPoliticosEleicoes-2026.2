@@ -26,7 +26,7 @@ suppressPackageStartupMessages({
   library(sf); library(tidyverse); library(viridis)
 })
 
-PASTA_DADOS <- "dados"; PASTA_FIG <- "figuras"
+PASTA_DADOS <- file.path("..", "dados"); PASTA_FIG <- "figuras"  # dados/ fica na raiz do repositório
 dir.create(PASTA_DADOS, showWarnings = FALSE); dir.create(PASTA_FIG, showWarnings = FALSE)
 baixar <- function(url, destino) {
   if (!file.exists(destino)) download.file(url, destino, mode = "wb", quiet = TRUE)

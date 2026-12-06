@@ -30,7 +30,7 @@ suppressPackageStartupMessages({
 # --------------------------------------------------------------------------
 # 0. Configuração
 # --------------------------------------------------------------------------
-PASTA_DADOS <- "dados"
+PASTA_DADOS <- file.path("..", "dados")  # pasta dados/ na raiz do repositório
 PASTA_FIG   <- "figuras"
 dir.create(PASTA_DADOS, showWarnings = FALSE)
 dir.create(PASTA_FIG,   showWarnings = FALSE)

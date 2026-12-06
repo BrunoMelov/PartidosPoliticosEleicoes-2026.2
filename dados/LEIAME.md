@@ -1,6 +1,6 @@
 # Bancos de dados utilizados
 
-Recortes dos bancos usados pelos scripts, restritos a Pernambuco. Os nomes dos arquivos são os mesmos que os scripts procuram em `dados/`, então eles rodam sem baixar nada.
+Recortes dos bancos usados pelos scripts da pasta `mapas_governador_PE_2018/`, restritos a Pernambuco. Os nomes dos arquivos são os mesmos que os scripts procuram aqui, então eles rodam sem baixar nada.
 
 | Arquivo | Conteúdo | Recorte | Fonte |
 |---|---|---|---|
