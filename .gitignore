@@ -1,0 +1,14 @@
+# Dados brutos baixados pelos scripts (refeitos a cada execução)
+mapas_governador_PE_2018/dados/
+dados/
+# R
+.Rhistory
+.RData
+.Rproj.user/
+# Node
+node_modules/
+package-lock.json
+# Sistema
+.DS_Store
+Thumbs.db
+~$*
