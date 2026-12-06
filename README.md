@@ -28,12 +28,6 @@ mapas_governador_PE_2018/
 
 ![As dez cidades mais populosas](mapas_governador_PE_2018/figuras/mapa_principais_cidades.png)
 
-### Passo a passo da construção do mapa
-
-![Construção do mapa em seis passos](mapas_governador_PE_2018/figuras/mapa_anatomia_AF.png)
-
-Os seis passos (geometria, paleta padrão, `viridis`, bordas, `theme_void` e legenda) também estão separados em `mapa_A_geometria.png` a `mapa_F_legenda.png`.
-
 ## Limitações do trabalho
 
 1. **Escala ideológica nacional.** A escala de Bolognesi, Ribeiro e Codato (2023) mede a percepção sobre os partidos em âmbito nacional e pode não captar as especificidades dos seus diretórios em Pernambuco.
