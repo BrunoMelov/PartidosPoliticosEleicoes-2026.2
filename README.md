@@ -79,3 +79,14 @@ mapas_governador_PE_2018/
 - Guarnieri (2015). Voto estratégico e competição.
 
 A bibliografia completa está no artigo. Os PDFs dos textos lidos na disciplina não estão neste repositório por questões de direitos autorais.
+
+## Licenças e Como Citar
+
+Este repositório utiliza licenciamento duplo para adequar-se tanto à reprodutibilidade do código quanto à produção acadêmica:
+
+* **Código-fonte (scripts R na pasta `metodologia/`):** Licenciado sob a [Licença MIT](LICENSE).
+* **Conteúdo acadêmico (artigo em `artigo/`, mapas em `mapas_governador_PE_2018/` e resultados em `resultados/`):** Licenciado sob a [Creative Commons Atribuição 4.0 Internacional (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/deed.pt-br).
+
+### Como citar este trabalho
+
+> Santos, Melo, Batista e Andrade, 2026. *Artigo sobre polarização na eleição para governador de PE em 2018*. Repositório GitHub, 2026. Disponível em: https://github.com/BrunoMelov/PartidosPoliticosEleicoes-2026.2
