@@ -3,11 +3,11 @@
 # Indicadores de concentração da competição, posição ideológica das
 # coligações e agregação por mesorregião (com mapa)
 #
-# Saídas (pasta "figuras/"):
-#   mapa_mesorregioes.png             -> cores misturadas de Paulo, Armando e Lóssio e seus % por mesorregião
-#   tabela_mesorregioes.csv           -> votos, %, NEC e razão SF por mesorregião
-#   tabela_coligacoes_ideologia.csv   -> composição oficial (TSE) e escores
-#   indicadores_estado.csv            -> NEC, razão SF e soma dos dois primeiros
+# Saídas (plots/ e tabelas/):
+#   plots/mapa_mesorregioes.png             -> cores misturadas de Paulo, Armando e Lóssio e seus % por mesorregião
+#   tabelas/tabela_mesorregioes.csv           -> votos, %, NEC e razão SF por mesorregião
+#   tabelas/tabela_coligacoes_ideologia.csv   -> composição oficial (TSE) e escores
+#   tabelas/indicadores_estado.csv            -> NEC, razão SF e soma dos dois primeiros
 #
 # Fontes
 #   Votos: TSE, resultados por partido e município (cópia pública da Base dos
@@ -26,9 +26,13 @@ suppressPackageStartupMessages({
   library(sf); library(tidyverse); library(viridis)
 })
 
-PASTA_DADOS <- file.path("..", "dados"); PASTA_FIG <- "figuras"  # dados/ fica na raiz do repositório
-dir.create(PASTA_DADOS, showWarnings = FALSE); dir.create(PASTA_FIG, showWarnings = FALSE)
+# Rode a partir da pasta scripts/ (setwd("scripts")); as pastas ficam na raiz.
+PASTA_DADOS <- file.path("..", "dados")    # bancos de entrada (tse/, ibge/, malha/)
+PASTA_PLOTS <- file.path("..", "plots")    # mapas (.png)
+PASTA_TAB   <- file.path("..", "tabelas")  # tabelas de saída (.csv)
+for (p in c(PASTA_DADOS, PASTA_PLOTS, PASTA_TAB)) dir.create(p, recursive = TRUE, showWarnings = FALSE)
 baixar <- function(url, destino) {
+  dir.create(dirname(destino), recursive = TRUE, showWarnings = FALSE)
   if (!file.exists(destino)) download.file(url, destino, mode = "wb", quiet = TRUE)
   destino
 }
@@ -44,7 +48,7 @@ razao_sf <- function(v) { v <- sort(v, decreasing = TRUE); v[3] / v[2] }
 # --------------------------------------------------------------------------
 votos <- read_csv(baixar(paste0(GCS, "br_tse_eleicoes/resultados_partido_municipio/",
                                 "resultados_partido_municipio_bdpro.csv.gz"),
-                         file.path(PASTA_DADOS, "resultados_partido_municipio.csv.gz")),
+                         file.path(PASTA_DADOS, "tse", "resultados_partido_municipio.csv.gz")),
                   col_types = cols(.default = "c"),
                   col_select = c(ano, turno, sigla_uf, id_municipio, cargo,
                                  sigla_partido, votos_nominais)) |>
@@ -64,7 +68,7 @@ indicadores <- tibble(
   margem_1_2 = estado$pct[1] - estado$pct[2]
 )
 print(estado); print(indicadores)
-write_csv(indicadores, file.path(PASTA_FIG, "indicadores_estado.csv"))
+write_csv(indicadores, file.path(PASTA_TAB, "indicadores_estado.csv"))
 
 # NEC e razão SF por município (distribuição)
 por_mun <- votos |> group_by(id_municipio) |>
@@ -83,7 +87,7 @@ escala <- tribble(~partido, ~nota,
   "PSL",8.11, "PP",8.20, "PSC",8.33, "PATRIOTA",8.55, "DEM",8.57)
 
 partidos_tse <- read_csv(baixar(paste0(GCS, "br_tse_eleicoes/partidos/partidos_bdpro.csv.gz"),
-                                file.path(PASTA_DADOS, "partidos.csv.gz")),
+                                file.path(PASTA_DADOS, "tse", "partidos.csv.gz")),
                          col_types = cols(.default = "c")) |>
   filter(ano == "2018", sigla_uf == "PE", cargo == "governador") |>
   distinct(composicao_coligacao, nome_coligacao)
@@ -107,7 +111,7 @@ ideologia <- coligacoes |>
             minimo = min(nota), maximo = max(nota), .groups = "drop") |>
   arrange(nota_cabeca)
 print(ideologia, width = Inf)
-write_csv(ideologia, file.path(PASTA_FIG, "tabela_coligacoes_ideologia.csv"))
+write_csv(ideologia, file.path(PASTA_TAB, "tabela_coligacoes_ideologia.csv"))
 
 d <- ideologia |> filter(cabeca_chapa %in% c("PSB", "PTB"))
 cat(sprintf("Distância PSB x PTB (cabeças): %.2f | (médias das coligações): %.2f\n",
@@ -117,7 +121,7 @@ cat(sprintf("Distância PSB x PTB (cabeças): %.2f | (médias das coligações):
 # 4. Agregação por mesorregião (IBGE)
 # --------------------------------------------------------------------------
 meso <- read_csv(baixar(paste0(GCS, "br_bd_diretorios_brasil/municipio/municipio.csv.gz"),
-                        file.path(PASTA_DADOS, "municipio.csv.gz")),
+                        file.path(PASTA_DADOS, "ibge", "municipio.csv.gz")),
                  col_types = cols(.default = "c"),
                  col_select = c(id_municipio, sigla_uf, nome_mesorregiao)) |>
   filter(sigla_uf == "PE") |>
@@ -136,14 +140,14 @@ largura <- tab_meso |>
               mutate(municipios = municipios / n_distinct(votos$partido)), by = "mesorregiao") |>
   relocate(municipios, .after = mesorregiao) |> arrange(desc(validos))
 print(largura, width = Inf)
-write_csv(largura, file.path(PASTA_FIG, "tabela_mesorregioes.csv"))
+write_csv(largura, file.path(PASTA_TAB, "tabela_mesorregioes.csv"))
 
 # --------------------------------------------------------------------------
 # 5. Mapa por mesorregião (Fernando de Noronha omitido por escala)
 # --------------------------------------------------------------------------
 malha <- st_read(baixar(
   "https://raw.githubusercontent.com/tbrugz/geodata-br/master/geojson/geojs-26-mun.json",
-  file.path(PASTA_DADOS, "malha_pe_municipios.json")), quiet = TRUE) |>
+  file.path(PASTA_DADOS, "malha", "malha_pe_municipios.json")), quiet = TRUE) |>
   transmute(id_municipio = as.character(id)) |>
   filter(id_municipio != "2605459") |>
   left_join(meso, by = "id_municipio")
@@ -214,4 +218,4 @@ g <- ggplot(mapa) +
         plot.caption = element_text(hjust = 0, colour = "grey30", size = 7),
         plot.margin = margin(10, 10, 10, 10),
         plot.background = element_rect(fill = "white", colour = NA))
-ggsave(file.path(PASTA_FIG, "mapa_mesorregioes.png"), g, width = 10, height = 5, dpi = 300)
+ggsave(file.path(PASTA_PLOTS, "mapa_mesorregioes.png"), g, width = 10, height = 5, dpi = 300)

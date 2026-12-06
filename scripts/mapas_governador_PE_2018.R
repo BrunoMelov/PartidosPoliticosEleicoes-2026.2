@@ -3,11 +3,12 @@
 # Mapas do candidato mais votado por município, colorido pelo espectro
 # ideológico do partido (Bolognesi, Ribeiro e Codato, 2023)
 #
-# Saídas (pasta "figuras/"):
-#   mapa_A_geometria.png ... mapa_F_legenda.png  -> os 6 passos, separados
-#   mapa_anatomia_AF.png                         -> os 6 passos num só painel
-#   mapa_principais_cidades.png                  -> enfoque nas 10 maiores cidades
-#   tabela_municipios.csv                        -> base usada nos mapas
+# Saídas:
+#   plots/passo_a_passo/mapa_A_geometria.png ... mapa_F_legenda.png -> os 6 passos, separados
+#   plots/passo_a_passo/mapa_anatomia_AF.png    -> os 6 passos num só painel
+#   plots/mapa_final_artigo.png                 -> mapa do artigo
+#   plots/mapa_principais_cidades.png           -> enfoque nas 10 maiores cidades
+#   tabelas/tabela_municipios.csv               -> base usada nos mapas
 #
 # Fontes dos dados
 #   Votos: TSE, resultados por partido e município (cópia pública da Base dos
@@ -30,10 +31,11 @@ suppressPackageStartupMessages({
 # --------------------------------------------------------------------------
 # 0. Configuração
 # --------------------------------------------------------------------------
-PASTA_DADOS <- file.path("..", "dados")  # pasta dados/ na raiz do repositório
-PASTA_FIG   <- "figuras"
-dir.create(PASTA_DADOS, showWarnings = FALSE)
-dir.create(PASTA_FIG,   showWarnings = FALSE)
+# Rode a partir da pasta scripts/ (setwd("scripts")); as pastas ficam na raiz.
+PASTA_DADOS <- file.path("..", "dados")    # bancos de entrada (tse/, ibge/, malha/)
+PASTA_PLOTS <- file.path("..", "plots")    # mapas (.png)
+PASTA_TAB   <- file.path("..", "tabelas")  # tabelas de saída (.csv)
+for (p in c(PASTA_DADOS, PASTA_PLOTS, PASTA_TAB)) dir.create(p, recursive = TRUE, showWarnings = FALSE)
 
 # Se tiver o arquivo do TSE (descompactado), informe o caminho aqui, ex.:
 # ARQUIVO_TSE <- "C:/Users/voce/Downloads/votacao_candidato_munzona_2018_PE.csv"
@@ -43,6 +45,7 @@ DPI <- 300
 FONTE <- "Fonte: TSE (resultados do 1º turno, 2018); IBGE (malha municipal). Classificação ideológica: Bolognesi, Ribeiro e Codato (2023).\nFernando de Noronha (PSB) omitido do mapa por escala."
 
 baixar <- function(url, destino) {
+  dir.create(dirname(destino), recursive = TRUE, showWarnings = FALSE)
   if (!file.exists(destino)) download.file(url, destino, mode = "wb", quiet = TRUE)
   destino
 }
@@ -54,7 +57,7 @@ GCS <- "https://storage.googleapis.com/basedosdados-public/one-click-download/"
 if (is.null(ARQUIVO_TSE)) {
   arq <- baixar(paste0(GCS, "br_tse_eleicoes/resultados_partido_municipio/",
                        "resultados_partido_municipio_bdpro.csv.gz"),
-                file.path(PASTA_DADOS, "resultados_partido_municipio.csv.gz"))
+                file.path(PASTA_DADOS, "tse", "resultados_partido_municipio.csv.gz"))
   votos <- read_csv(arq, col_types = cols(.default = "c"),
                     col_select = c(ano, turno, sigla_uf, id_municipio, cargo,
                                    sigla_partido, votos_nominais)) |>
@@ -65,7 +68,7 @@ if (is.null(ARQUIVO_TSE)) {
   # Arquivo oficial do TSE: latin1, separado por ";"
   corresp <- read_csv(baixar(
     "https://raw.githubusercontent.com/betafcc/Municipios-Brasileiros-TSE/master/municipios_brasileiros_tse.csv",
-    file.path(PASTA_DADOS, "correspondencia_tse_ibge.csv")),
+    file.path(PASTA_DADOS, "tse", "correspondencia_tse_ibge.csv")),
     col_types = cols(.default = "c"))
   votos <- read_delim(ARQUIVO_TSE, delim = ";", locale = locale(encoding = "latin1"),
                       col_types = cols(.default = "c")) |>
@@ -114,7 +117,7 @@ vencedor <- votos |> group_by(id_municipio) |>
 # --------------------------------------------------------------------------
 malha <- st_read(baixar(
   "https://raw.githubusercontent.com/tbrugz/geodata-br/master/geojson/geojs-26-mun.json",
-  file.path(PASTA_DADOS, "malha_pe_municipios.json")), quiet = TRUE) |>
+  file.path(PASTA_DADOS, "malha", "malha_pe_municipios.json")), quiet = TRUE) |>
   transmute(id_municipio = as.character(id), municipio = name)
 
 mapa <- malha |> left_join(vencedor, by = "id_municipio") |>
@@ -126,7 +129,9 @@ stopifnot(!any(is.na(mapa$rotulo)))
 # --------------------------------------------------------------------------
 tema_titulo <- theme(plot.title = element_text(face = "bold", size = 12))
 salvar <- function(p, nome, w = 7, h = 3.6) {
-  ggsave(file.path(PASTA_FIG, nome), p, width = w, height = h, dpi = DPI, bg = "white")
+  arq <- file.path(PASTA_PLOTS, nome)
+  dir.create(dirname(arq), recursive = TRUE, showWarnings = FALSE)
+  ggsave(arq, p, width = w, height = h, dpi = DPI, bg = "white")
 }
 
 pA <- ggplot(mapa) + geom_sf(fill = "grey80", colour = "grey30", linewidth = 0.2) +
@@ -160,16 +165,16 @@ pF_base <- ggplot(mapa) + geom_sf(aes(fill = rotulo), colour = "white", linewidt
   tema_titulo
 pF <- pF_base + labs(title = "F. + legenda: theme() e guides()")
 
-salvar(pA, "mapa_A_geometria.png")
-salvar(pB, "mapa_B_paleta_padrao.png")
-salvar(pC, "mapa_C_viridis.png")
-salvar(pD, "mapa_D_bordas.png")
-salvar(pE, "mapa_E_theme_void.png")
-salvar(pF, "mapa_F_legenda.png", h = 4.6)
+salvar(pA, "passo_a_passo/mapa_A_geometria.png")
+salvar(pB, "passo_a_passo/mapa_B_paleta_padrao.png")
+salvar(pC, "passo_a_passo/mapa_C_viridis.png")
+salvar(pD, "passo_a_passo/mapa_D_bordas.png")
+salvar(pE, "passo_a_passo/mapa_E_theme_void.png")
+salvar(pF, "passo_a_passo/mapa_F_legenda.png", h = 4.6)
 
 # Painel único com os seis passos (como no modelo)
 anatomia <- (pA + pB) / (pC + pD) / (pE + pF)
-salvar(anatomia, "mapa_anatomia_AF.png", w = 14, h = 12)
+salvar(anatomia, "passo_a_passo/mapa_anatomia_AF.png", w = 14, h = 12)
 
 # Versão final para o artigo (mapa F com título e fonte)
 pFinal <- pF_base +
@@ -185,12 +190,12 @@ salvar(pFinal, "mapa_final_artigo.png", w = 8, h = 5.2)
 # 5. Enfoque nas principais cidades (população e PIB de 2018)
 # --------------------------------------------------------------------------
 pop <- read_csv(baixar(paste0(GCS, "br_ibge_populacao/municipio/municipio.csv.gz"),
-                       file.path(PASTA_DADOS, "populacao_municipio.csv.gz")),
+                       file.path(PASTA_DADOS, "ibge", "populacao_municipio.csv.gz")),
                 col_types = cols(.default = "c")) |>
   filter(ano == "2018", sigla_uf == "PE") |>
   transmute(id_municipio, populacao = as.numeric(populacao))
 pib <- read_csv(baixar(paste0(GCS, "br_ibge_pib/municipio/municipio.csv.gz"),
-                       file.path(PASTA_DADOS, "pib_municipio.csv.gz")),
+                       file.path(PASTA_DADOS, "ibge", "pib_municipio.csv.gz")),
                 col_types = cols(.default = "c")) |>
   filter(ano == "2018", str_starts(id_municipio, "26")) |>
   transmute(id_municipio, pib = as.numeric(pib))
@@ -283,5 +288,5 @@ tabela <- mapa |> st_drop_geometry() |>
   left_join(votos |> tidyr::pivot_wider(names_from = partido, values_from = votos,
                                         values_fill = 0), by = "id_municipio") |>
   select(-rotulo) |> arrange(desc(populacao))
-write_csv(tabela, file.path(PASTA_FIG, "tabela_municipios.csv"))
-message("Pronto. Figuras em: ", normalizePath(PASTA_FIG))
+write_csv(tabela, file.path(PASTA_TAB, "tabela_municipios.csv"))
+message("Pronto. Mapas em: ", normalizePath(PASTA_PLOTS), " | tabelas em: ", normalizePath(PASTA_TAB))
