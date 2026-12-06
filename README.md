@@ -1,4 +1,4 @@
-# Polarização na eleição para governador de Pernambuco em 2018
+# Dois polos ou duas faces do centro? A eleição para governador de Pernambuco em 2018
 
 Repositório do artigo final da disciplina **Partidos Políticos e Eleições** (PPE, UFPE), semestre 2026.2, ministrada pelo Dr. Leon Queiroz Barbosa. Nosso trabalho investiga se a disputa pelo governo de Pernambuco em 2018 (1º turno) foi polarizada, isto é, se combinou concentração dos votos em duas candidaturas com distância ideológica entre elas, ou se foi uma competição entre duas forças ideologicamente próximas.
 
