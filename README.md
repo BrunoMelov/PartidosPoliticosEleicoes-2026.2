@@ -7,21 +7,26 @@ Fizemos uma pesquisa descritivo-inferencial com análise espacial: calculamos in
 ## Estrutura
 
 ```
+dados/                                 bancos de dados de entrada (recorte de PE)
+  tse/                                 votos e coligações
+  ibge/                                municípios, mesorregiões, população e PIB
+  malha/                               malha municipal (GeoJSON)
 metodologia/
   metodologia.md                       seção "Métodos e Técnicas"
-mapas_governador_PE_2018/
+plots/                                 mapas usados no artigo (.png)
+  passo_a_passo/                       os seis passos da construção do mapa (A a F)
+scripts/
   mapas_governador_PE_2018.R           mapas do mais votado por município
   indicadores_mesorregioes_PE_2018.R   NEC, razão SF, coligações e mesorregiões
-  dados/                               bancos de dados utilizados (recorte de PE)
-  figuras/                             mapas (.png) e tabelas (.csv) gerados
+tabelas/                               tabelas geradas pelos scripts (.csv)
 ```
 ## RESULTADOS
 
-![Candidato mais votado por município](mapas_governador_PE_2018/figuras/mapa_final_artigo.png)
+![Candidato mais votado por município](plots/mapa_final_artigo.png)
 
-![Votos dos três mais votados por mesorregião](mapas_governador_PE_2018/figuras/mapa_mesorregioes.png)
+![Votos dos três mais votados por mesorregião](plots/mapa_mesorregioes.png)
 
-![As dez cidades mais populosas](mapas_governador_PE_2018/figuras/mapa_principais_cidades.png)
+![As dez cidades mais populosas](plots/mapa_principais_cidades.png)
 
 ## Limitações do trabalho
 
@@ -41,19 +46,19 @@ mapas_governador_PE_2018/
    install.packages(c("sf", "tidyverse", "viridis", "ggrepel", "patchwork", "scales"))
    ```
 
-2. Abra o R com a pasta `mapas_governador_PE_2018/` como diretório de trabalho e rode os dois scripts:
+2. Abra o R com a pasta `scripts/` como diretório de trabalho e rode os dois scripts:
 
    ```r
-   setwd("mapas_governador_PE_2018")
+   setwd("scripts")
    source("mapas_governador_PE_2018.R")          # mapas por município
    source("indicadores_mesorregioes_PE_2018.R")  # indicadores e mapa das mesorregiões
    ```
 
-   Os scripts leem os bancos de dados da pasta `dados/`, que já está no repositório, e salvam as saídas em `figuras/`. Se algum arquivo for apagado, o script o baixa de novo da fonte original (é preciso estar conectado à internet).
+   Os scripts leem os bancos de dados da pasta `dados/`, que já está no repositório, e salvam os mapas em `plots/` e as tabelas em `tabelas/`. Se algum arquivo for apagado, o script o baixa de novo da fonte original (é preciso estar conectado à internet).
 
 ## Fontes dos dados
 
-Os recortes usados estão em [`mapas_governador_PE_2018/dados/`](mapas_governador_PE_2018/dados/), com a descrição de cada arquivo no [LEIAME](mapas_governador_PE_2018/dados/LEIAME.md).
+Os recortes usados estão em [`dados/`](dados/), com a descrição de cada arquivo no [LEIAME](dados/LEIAME.md).
 
 
 - **Votos:** Tribunal Superior Eleitoral (TSE), resultados do 1º turno de 2018 por partido e município, pela cópia pública da [Base dos Dados](https://basedosdados.org) (`br_tse_eleicoes.resultados_partido_municipio`). Os totais conferem com os divulgados pelo TSE. O script de mapas também aceita o arquivo oficial `votacao_candidato_munzona_2018_PE.csv` do TSE (variável `ARQUIVO_TSE`).
@@ -74,11 +79,11 @@ A bibliografia completa está no artigo. Os PDFs dos textos lidos na disciplina 
 
 Este repositório utiliza licenciamento duplo para adequar-se tanto à reprodutibilidade do código quanto à produção acadêmica:
 
-* **Código-fonte (scripts R na pasta `mapas_governador_PE_2018/`):** Licenciado sob a [Licença MIT](LICENSE).
-* **Conteúdo acadêmico (metodologia em `metodologia/` e mapas e tabelas em `mapas_governador_PE_2018/figuras/`):** Licenciado sob a [Creative Commons Atribuição 4.0 Internacional (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/deed.pt-br).
+* **Código-fonte (scripts R na pasta `scripts/`):** Licenciado sob a [Licença MIT](LICENSE).
+* **Conteúdo acadêmico (metodologia em `metodologia/` e mapas em `plots/` e tabelas em `tabelas/`):** Licenciado sob a [Creative Commons Atribuição 4.0 Internacional (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/deed.pt-br).
 
 ### Como citar este trabalho
 
 > Santos, Melo, Batista e Andrade, 2026. *Dois polos ou duas faces do centro? A eleição para governador de Pernambuco em 2018*. Repositório GitHub, 2026. Disponível em: https://github.com/BrunoMelov/PartidosPoliticosEleicoes-2026.2
 
-Os bancos de dados em `mapas_governador_PE_2018/dados/` seguem as licenças das fontes originais (TSE, IBGE e Base dos Dados).
+Os bancos de dados em `dados/` seguem as licenças das fontes originais (TSE, IBGE e Base dos Dados).
