@@ -10,7 +10,7 @@ Processamos os dados no software R, seguindo o roteiro de Almeida (2026). Organi
 
 Para medir a concentração da competição, empregamos dois indicadores complementares. O primeiro é o número efetivo de candidatos (NEC), calculado conforme Guarnieri (2015), em que pi é a proporção de votos válidos da candidatura i. Valores próximos de 2 indicam uma disputa concentrada em duas candidaturas.
 
-<img width="153" height="77" alt="image" src="https://github.com/user-attachments/assets/b7f88d6c-9da3-4acc-b64f-dc649fe8f2b2" />
+<img width="153" height="77" alt="image" src="https://github.com/user-attachments/assets/5202a5f5-32f5-412a-ad2c-f149e4908904" />
 
 O segundo é a razão SF (second-to-first loser ratio), apresentada por Cox (1997) e aplicada ao Brasil por Guarnieri (2015), definida como a razão entre os votos do terceiro e do segundo colocados. Valores próximos de zero indicam equilíbrio duvergeriano, isto é, que os eleitores abandonaram estrategicamente as candidaturas sem chance de chegar ao segundo turno, já valores próximos de 1 indicam ausência de coordenação. Calculamos os dois indicadores para o estado de Pernambuco, para cada município e para cada mesorregião, acompanhados da soma dos percentuais dos dois primeiros colocados e da margem entre eles.
 
