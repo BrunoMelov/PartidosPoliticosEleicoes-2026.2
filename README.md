@@ -7,19 +7,14 @@ Fizemos uma pesquisa descritivo-inferencial com análise espacial: calculamos in
 ## Estrutura
 
 ```
-artigo/
-  Trabalho PPE - 2018.docx            rascunho do artigo
 metodologia/
-  metodologia.md | metodologia.docx   seção "Métodos e Técnicas"
-resultados/
-  resultados_governador_PE_2018.docx  seção de resultados (tabelas e mapas)
-  gerar_resultados_docx.js            gera o .docx acima a partir das figuras
+  metodologia.md                       seção "Métodos e Técnicas"
 mapas_governador_PE_2018/
   mapas_governador_PE_2018.R           mapas do mais votado por município
   indicadores_mesorregioes_PE_2018.R   NEC, razão SF, coligações e mesorregiões
+  dados/                               bancos de dados utilizados (recorte de PE)
   figuras/                             mapas (.png) e tabelas (.csv) gerados
 ```
-
 ## RESULTADOS
 
 ![Candidato mais votado por município](mapas_governador_PE_2018/figuras/mapa_final_artigo.png)
@@ -54,17 +49,12 @@ mapas_governador_PE_2018/
    source("indicadores_mesorregioes_PE_2018.R")  # indicadores e mapa das mesorregiões
    ```
 
-   Os scripts baixam os dados sozinhos para a pasta `dados/` (que não vai para o repositório) e salvam as saídas em `figuras/`. É preciso estar conectado à internet na primeira execução.
-
-3. (Opcional) Para gerar de novo o documento de resultados, com o Node.js instalado:
-
-   ```bash
-   cd resultados
-   npm install docx
-   node gerar_resultados_docx.js resultados_governador_PE_2018.docx
-   ```
+   Os scripts leem os bancos de dados da pasta `dados/`, que já está no repositório, e salvam as saídas em `figuras/`. Se algum arquivo for apagado, o script o baixa de novo da fonte original (é preciso estar conectado à internet).
 
 ## Fontes dos dados
+
+Os recortes usados estão em [`mapas_governador_PE_2018/dados/`](mapas_governador_PE_2018/dados/), com a descrição de cada arquivo no [LEIAME](mapas_governador_PE_2018/dados/LEIAME.md).
+
 
 - **Votos:** Tribunal Superior Eleitoral (TSE), resultados do 1º turno de 2018 por partido e município, pela cópia pública da [Base dos Dados](https://basedosdados.org) (`br_tse_eleicoes.resultados_partido_municipio`). Os totais conferem com os divulgados pelo TSE. O script de mapas também aceita o arquivo oficial `votacao_candidato_munzona_2018_PE.csv` do TSE (variável `ARQUIVO_TSE`).
 - **Coligações:** TSE (`br_tse_eleicoes.partidos`, Base dos Dados).
@@ -84,9 +74,11 @@ A bibliografia completa está no artigo. Os PDFs dos textos lidos na disciplina 
 
 Este repositório utiliza licenciamento duplo para adequar-se tanto à reprodutibilidade do código quanto à produção acadêmica:
 
-* **Código-fonte (scripts R na pasta `metodologia/`):** Licenciado sob a [Licença MIT](LICENSE).
-* **Conteúdo acadêmico (artigo em `artigo/`, mapas em `mapas_governador_PE_2018/` e resultados em `resultados/`):** Licenciado sob a [Creative Commons Atribuição 4.0 Internacional (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/deed.pt-br).
+* **Código-fonte (scripts R na pasta `mapas_governador_PE_2018/`):** Licenciado sob a [Licença MIT](LICENSE).
+* **Conteúdo acadêmico (metodologia em `metodologia/` e mapas e tabelas em `mapas_governador_PE_2018/figuras/`):** Licenciado sob a [Creative Commons Atribuição 4.0 Internacional (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/deed.pt-br).
 
 ### Como citar este trabalho
 
-> Santos, Melo, Batista e Andrade, 2026. *Artigo sobre polarização na eleição para governador de PE em 2018*. Repositório GitHub, 2026. Disponível em: https://github.com/BrunoMelov/PartidosPoliticosEleicoes-2026.2
+> Santos, Melo, Batista e Andrade, 2026. *Dois polos ou duas faces do centro? A eleição para governador de Pernambuco em 2018*. Repositório GitHub, 2026. Disponível em: https://github.com/BrunoMelov/PartidosPoliticosEleicoes-2026.2
+
+Os bancos de dados em `mapas_governador_PE_2018/dados/` seguem as licenças das fontes originais (TSE, IBGE e Base dos Dados).
