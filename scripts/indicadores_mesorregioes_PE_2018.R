@@ -4,8 +4,8 @@
 # coligações e agregação por mesorregião (com mapa)
 #
 # Saídas (plots/ e tabelas/):
-#   plots/mapa_mesorregioes.png             -> cores misturadas de Paulo, Armando e Lóssio e seus % por mesorregião
-#   tabelas/tabela_mesorregioes.csv           -> votos, %, NEC e razão SF por mesorregião
+#   plots/mapa_mesorregioes.png             -> cores e % dos candidatos com 10% ou mais por mesorregião
+#   tabelas/tabela_mesorregioes.csv           -> votos, %, NEC, razão SF e candidatos com 10% ou mais
 #   tabelas/tabela_coligacoes_ideologia.csv   -> composição oficial (TSE) e escores
 #   tabelas/indicadores_estado.csv            -> NEC, razão SF e soma dos dois primeiros
 #
@@ -133,11 +133,17 @@ tab_meso <- votos |> left_join(meso, by = "id_municipio") |>
   mutate(pct = 100 * votos / sum(votos),
          nec = nec(votos), razao_sf = razao_sf(votos), validos = sum(votos)) |>
   ungroup()
+# Corte da metodologia: só entram no mapa (rótulo e cor) os candidatos com
+# 10% ou mais dos votos válidos na mesorregião
+LIMIAR <- 10
+acima_limiar <- tab_meso |> filter(pct >= LIMIAR) |> arrange(mesorregiao, desc(pct)) |>
+  group_by(mesorregiao) |> summarise(candidatos_10pct = paste(partido, collapse = ", "))
 largura <- tab_meso |>
   select(mesorregiao, validos, nec, razao_sf, partido, pct) |>
   pivot_wider(names_from = partido, values_from = pct) |>
   left_join(votos |> left_join(meso, by = "id_municipio") |> count(mesorregiao, name = "municipios") |>
               mutate(municipios = municipios / n_distinct(votos$partido)), by = "mesorregiao") |>
+  left_join(acima_limiar, by = "mesorregiao") |>
   relocate(municipios, .after = mesorregiao) |> arrange(desc(validos))
 print(largura, width = Inf)
 write_csv(largura, file.path(PASTA_TAB, "tabela_mesorregioes.csv"))
@@ -155,11 +161,12 @@ sf_use_s2(FALSE)
 malha <- st_make_valid(malha)
 malha_meso <- malha |> group_by(mesorregiao) |> summarise(.groups = "drop")
 
-# Cor de cada mesorregião = mistura das cores dos três candidatos mais fortes,
-# ponderada pela votação de cada um: amarelo = Paulo Câmara (PSB), verde = Armando
-# Monteiro (PTB), azul = Júlio Lóssio (REDE). Quanto mais um candidato pesou na
-# região, mais a cor puxa para a dele. A mistura é feita no espaço de cor CIELAB,
-# com pesos iguais ao % de votos elevado a CONTRASTE.
+# Cor de cada mesorregião = mistura das cores dos candidatos que tiveram 10% ou
+# mais dos votos válidos na região (LIMIAR), ponderada pela votação de cada um:
+# amarelo = Paulo Câmara (PSB), verde = Armando Monteiro (PTB), azul = Júlio
+# Lóssio (REDE). Quem fica abaixo do limiar não entra na cor nem no rótulo.
+# A mistura é feita no espaço de cor CIELAB, com pesos iguais ao % de votos
+# elevado a CONTRASTE.
 CONTRASTE <- 2  # 1 = mistura proporcional simples; valores maiores realçam o mais votado
 CORES_CAND <- c(PSB = "#F2C200", PTB = "#1A9850", REDE = "#2C7BB6")
 misturar <- function(pesos) {
@@ -167,25 +174,17 @@ misturar <- function(pesos) {
   pesos <- pesos^CONTRASTE  # realça o candidato dominante na mistura
   rgb(convertColor(matrix(colSums(lab * pesos / sum(pesos)), 1), from = "Lab", to = "sRGB"))
 }
-dois <- tab_meso |> filter(partido %in% c("PSB", "PTB", "REDE")) |>
-  select(mesorregiao, partido, pct) |>
-  pivot_wider(names_from = partido, values_from = pct) |>
-  rowwise() |> mutate(cor = misturar(c(PSB = PSB, PTB = PTB, REDE = REDE))) |> ungroup()
 pct_br <- function(x) paste0(trimws(format(round(x, 1), nsmall = 1, decimal.mark = ",")), "%")
-# Outros candidatos com votação elevada (10% ou mais) na mesorregião entram no rótulo
-LIMIAR_OUTROS <- 10
-outros <- tab_meso |> filter(!partido %in% c("PSB", "PTB", "REDE"), pct >= LIMIAR_OUTROS) |>
-  mutate(linha = paste0(cabeca[partido], ": ", pct_br(pct))) |>
-  group_by(mesorregiao) |> summarise(outros = paste(linha, collapse = "\n"))
-dois <- dois |> left_join(outros, by = "mesorregiao")
+no_mapa <- tab_meso |> filter(pct >= LIMIAR) |> arrange(mesorregiao, desc(pct))
+stopifnot(all(no_mapa$partido %in% names(CORES_CAND)))  # todo candidato acima do limiar precisa de cor
+dois <- no_mapa |>
+  group_by(mesorregiao) |>
+  summarise(cor = misturar(setNames(pct, partido)),
+            linhas = paste0(cabeca[partido], ": ", pct_br(pct), collapse = "\n"))
 mapa <- malha_meso |> left_join(dois, by = "mesorregiao")
 rotulos <- suppressWarnings(st_point_on_surface(mapa)) |>
   mutate(x = st_coordinates(geometry)[, 1], y = st_coordinates(geometry)[, 2],
-         txt = paste0(str_replace(mesorregiao, "Metropolitana do", "Metropolitana\ndo"), "\n",
-                      "Paulo Câmara: ", pct_br(PSB), "\n",
-                      "Armando Monteiro: ", pct_br(PTB), "\n",
-                      "Júlio Lóssio: ", pct_br(REDE),
-                      if_else(is.na(outros), "", paste0("\n", outros))),
+         txt = paste0(str_replace(mesorregiao, "Metropolitana do", "Metropolitana\ndo"), "\n", linhas),
          # posições manuais para as mesorregiões litorâneas não se sobreporem
          x = case_when(mesorregiao == "Metropolitana do Recife" ~ -34.3,
                        mesorregiao == "Mata" ~ -35.1, .default = x),
@@ -203,12 +202,12 @@ g <- ggplot(mapa) +
   geom_label(data = rotulos, aes(x, y, label = txt), size = 2.5, lineheight = 0.9,
              label.size = 0, fill = alpha("white", 0.85)) +
   coord_sf(xlim = c(-41.4, -33.75), ylim = c(-9.6, -7.25), expand = FALSE) +
-  scale_colour_manual(name = "A cor de cada mesorregião mistura as cores dos três candidatos, puxando para quem teve mais votos:",
+  scale_colour_manual(name = "A cor de cada mesorregião mistura as cores dos candidatos com 10% ou mais dos votos, puxando para quem teve mais votos:",
                       values = setNames(CORES_CAND, levels(legenda$cand))) +
   guides(colour = guide_legend(title.position = "top", title.hjust = 0.5,
                                override.aes = list(size = 6, alpha = 1, shape = 15))) +
   labs(title = "Governador de Pernambuco, 2018 (1º turno)",
-       subtitle = "Percentual de votos válidos dos três candidatos mais votados por mesorregião",
+       subtitle = "Percentual de votos válidos dos candidatos com 10% ou mais dos votos em cada mesorregião",
        caption = paste("Fonte: TSE (resultados do 1º turno, 2018); IBGE (mesorregiões e malha municipal).",
                        "Fernando de Noronha (Metropolitana do Recife) incluído nos totais e omitido do mapa por escala.",
                        sep = "\n")) +
