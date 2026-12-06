@@ -22,8 +22,6 @@ mapas_governador_PE_2018/
 
 ## RESULTADOS
 
-[`resultados/resultados_governador_PE_2018.docx`](resultados/resultados_governador_PE_2018.docx).
-
 ![Candidato mais votado por município](mapas_governador_PE_2018/figuras/mapa_final_artigo.png)
 
 ![Votos dos três mais votados por mesorregião](mapas_governador_PE_2018/figuras/mapa_mesorregioes.png)
